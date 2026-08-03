@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>WebAi — твой персональный ИИ-помощник</title>
+<meta name="description" content="WebAi — современный ИИ-помощник для учёбы, программирования и математики.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✦</text></svg>">
+<link rel="stylesheet" href="/css/tokens.css">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" id="hljs-theme-link" href="/vendor/hljs/light.css">
+</head>
+<body>
+
+<!-- ==================== LANGUAGE PICKER (auth screens) ==================== -->
+<div class="lang-picker hidden" id="langPicker">
+  <select id="langSelect" aria-label="Language">
+    <option value="ru">Русский</option>
+    <option value="en">English</option>
+    <option value="kk">Қазақша</option>
+    <option value="zh">中文</option>
+  </select>
+</div>
+
+<!-- ==================== AUTH VIEW ==================== -->
+<div id="authView" class="auth-shell">
+  <div class="auth-card">
+
+    <!-- Screen: register -->
+    <section id="screen-register" data-screen>
+      <div class="pulse-mark"><span>W</span></div>
+      <h1 data-i18n="auth.register_title">Создать аккаунт</h1>
+      <p class="subtitle" data-i18n="auth.register_subtitle">Твой персональный ИИ-помощник ждёт</p>
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label data-i18n="auth.email_label" for="registerEmail">Электронная почта</label>
+          <input id="registerEmail" type="email" autocomplete="email" required data-i18n-placeholder="auth.email_placeholder">
+        </div>
+        <div class="field">
+          <label data-i18n="auth.password_label" for="registerPassword">Пароль</label>
+          <input id="registerPassword" type="password" autocomplete="new-password" required data-i18n-placeholder="auth.password_placeholder">
+          <div class="field-error" id="registerError"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="registerSubmit" style="width:100%" data-i18n="auth.continue_btn">Продолжить</button>
+      </form>
+      <p class="auth-switch">
+        <span data-i18n="auth.have_account">Уже есть аккаунт?</span>
+        <button type="button" data-goto="screen-login" data-i18n="auth.login_link">Войти</button>
+      </p>
+    </section>
+
+    <!-- Screen: finish registration -->
+    <section id="screen-finish" data-screen class="hidden">
+      <div class="pulse-mark"><span>W</span></div>
+      <h1 data-i18n="auth.finish_title">Последний шаг</h1>
+      <p class="subtitle" data-i18n="auth.finish_subtitle">Придумай логин, чтобы завершить регистрацию</p>
+      <form id="finishForm" novalidate>
+        <div class="field">
+          <label data-i18n="auth.username_label" for="finishUsername">Логин</label>
+          <input id="finishUsername" type="text" autocomplete="username" required data-i18n-placeholder="auth.username_placeholder">
+          <div class="field-error" id="finishError"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="finishSubmit" style="width:100%" data-i18n="auth.finish_btn">Завершить регистрацию</button>
+      </form>
+    </section>
+
+    <!-- Screen: login -->
+    <section id="screen-login" data-screen class="hidden">
+      <div class="pulse-mark"><span>W</span></div>
+      <h1 data-i18n="auth.login_title">С возвращением</h1>
+      <p class="subtitle" data-i18n="auth.login_subtitle">Войди, чтобы продолжить разговор</p>
+      <div class="status-banner hidden" id="loginBanner"></div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label data-i18n="auth.email_label" for="loginEmail">Электронная почта</label>
+          <input id="loginEmail" type="email" autocomplete="email" required data-i18n-placeholder="auth.email_placeholder">
+        </div>
+        <div class="field">
+          <label data-i18n="auth.password_label" for="loginPassword">Пароль</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+          <div class="field-error" id="loginError"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginSubmit" style="width:100%" data-i18n="auth.login_btn">Войти</button>
+      </form>
+      <p class="auth-switch">
+        <span data-i18n="auth.no_account">Нет аккаунта?</span>
+        <button type="button" data-goto="screen-register" data-i18n="auth.create_account_link">Зарегистрироваться</button>
+      </p>
+    </section>
+
+  </div>
+</div>
+
+<!-- ==================== APP VIEW ==================== -->
+<div id="appView" class="app-shell hidden">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="pulse-mark"><span>W</span></div>
+      <span class="sidebar-title">WebAi</span>
+    </div>
+    <button class="new-chat-btn" id="newChatBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      <span data-i18n="app.new_chat">Новый чат</span>
+    </button>
+    <div class="sidebar-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      <input type="text" id="chatSearchInput" data-i18n-placeholder="app.search_placeholder" placeholder="Поиск по чатам">
+    </div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-footer">
+      <div class="points-chip" id="pointsChip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+        <span id="pointsValue">500</span><span class="points-max">/500</span>
+        <div class="points-bar-track"><div class="points-bar-fill" id="pointsBarFill"></div></div>
+      </div>
+      <div class="user-chip" id="userChipBtn">
+        <div class="user-avatar" id="sidebarAvatar"></div>
+        <span class="name" id="sidebarUsername"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <div class="chat-topbar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <span class="chat-title" id="chatTitleLabel">WebAi</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-icon" id="openSettingsBtn" data-i18n-title="app.settings" aria-label="Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="messages-scroll" id="messagesScroll">
+      <div class="messages-inner" id="messagesInner">
+        <div class="empty-state" id="emptyState">
+          <div class="pulse-mark"><span>W</span></div>
+          <h2 data-i18n="app.empty_state_title">Чем помочь сегодня?</h2>
+          <p data-i18n="app.empty_state_desc">Спроси о чём угодно — учёба, код, математика или просто поболтать.</p>
+          <div class="suggestion-chips" id="suggestionChips">
+            <button class="suggestion-chip" data-suggest data-i18n="app.suggestion_1">Напиши сортировку пузырьком на Python</button>
+            <button class="suggestion-chip" data-suggest data-i18n="app.suggestion_2">Реши: 24 * (7 + 3) / 5</button>
+            <button class="suggestion-chip" data-suggest data-i18n="app.suggestion_3">Объясни, как работает рекурсия</button>
+            <button class="suggestion-chip" data-suggest data-i18n="app.suggestion_4">Разбери мою ошибку в коде</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <form class="composer" id="composerForm">
+        <textarea id="composerInput" rows="1" data-i18n-placeholder="app.input_placeholder" placeholder="Напиши сообщение WebAi…"></textarea>
+        <button type="submit" class="send-btn" id="sendBtn" disabled aria-label="Send">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+      </form>
+      <p class="composer-hint" data-i18n="app.input_hint">WebAi может ошибаться. Проверяй важную информацию.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SETTINGS OVERLAY ==================== -->
+<div class="overlay-backdrop hidden" id="settingsOverlay">
+  <div class="overlay-panel">
+    <div class="overlay-header">
+      <h2 data-i18n="settings.title">Настройки</h2>
+      <button class="btn-icon" data-close-overlay="settingsOverlay" aria-label="Close">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-ai" data-i18n="settings.tab_ai">ИИ</button>
+      <button class="tab-btn" data-tab="tab-appearance" data-i18n="settings.tab_appearance">Внешний вид</button>
+      <button class="tab-btn" data-tab="tab-memory" data-i18n="settings.tab_memory">Память</button>
+    </div>
+    <div class="overlay-body">
+      <div class="tab-panel active" id="tab-ai">
+        <div class="settings-group">
+          <h3 data-i18n="settings.personality">Характер</h3>
+          <div class="option-grid" id="personalityGrid" data-setting="aiPersonality">
+            <button class="option-pill" data-value="friendly" data-i18n="settings.personality_friendly">Добрый</button>
+            <button class="option-pill" data-value="serious" data-i18n="settings.personality_serious">Серьёзный</button>
+            <button class="option-pill" data-value="teacher" data-i18n="settings.personality_teacher">Учитель</button>
+            <button class="option-pill" data-value="programmer" data-i18n="settings.personality_programmer">Программист</button>
+            <button class="option-pill" data-value="funny" data-i18n="settings.personality_funny">Смешной</button>
+            <button class="option-pill" data-value="strict" data-i18n="settings.personality_strict">Строгий</button>
+            <button class="option-pill" data-value="confident" data-i18n="settings.personality_confident">Уверенный</button>
+            <button class="option-pill" data-value="sarcastic" data-i18n="settings.personality_sarcastic">Саркастичный</button>
+            <button class="option-pill" data-value="arrogant" data-i18n="settings.personality_arrogant">Высокомерный</button>
+            <button class="option-pill" data-value="rude" data-i18n="settings.personality_rude">Грубый</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3 data-i18n="settings.response_length">Длина ответов</h3>
+          <div class="option-grid" id="lengthGrid" data-setting="aiResponseLength">
+            <button class="option-pill" data-value="low" data-i18n="settings.level_low">Короче</button>
+            <button class="option-pill" data-value="medium" data-i18n="settings.level_medium">Средне</button>
+            <button class="option-pill" data-value="high" data-i18n="settings.level_high">Подробнее</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3 data-i18n="settings.creativity">Креативность</h3>
+          <div class="option-grid" id="creativityGrid" data-setting="aiCreativity">
+            <button class="option-pill" data-value="low" data-i18n="settings.level_low">Короче</button>
+            <button class="option-pill" data-value="medium" data-i18n="settings.level_medium">Средне</button>
+            <button class="option-pill" data-value="high" data-i18n="settings.level_high">Подробнее</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3 data-i18n="settings.positivity">Позитивность</h3>
+          <div class="option-grid" id="positivityGrid" data-setting="aiPositivity">
+            <button class="option-pill" data-value="low" data-i18n="settings.level_low">Короче</button>
+            <button class="option-pill" data-value="medium" data-i18n="settings.level_medium">Средне</button>
+            <button class="option-pill" data-value="high" data-i18n="settings.level_high">Подробнее</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-appearance">
+        <div class="settings-group">
+          <h3 data-i18n="settings.language_title">Язык интерфейса</h3>
+          <div class="option-grid" id="languageGrid">
+            <button class="option-pill" data-value="ru">Русский</button>
+            <button class="option-pill" data-value="en">English</button>
+            <button class="option-pill" data-value="kk">Қазақша</button>
+            <button class="option-pill" data-value="zh">中文</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <h3 data-i18n="settings.theme_title">Тема</h3>
+          <div class="option-grid" id="themeGrid" data-setting="theme">
+            <button class="option-pill" data-value="light" data-i18n="settings.theme_light">Светлая</button>
+            <button class="option-pill" data-value="dark" data-i18n="settings.theme_dark">Тёмная</button>
+            <button class="option-pill" data-value="auto" data-i18n="settings.theme_auto">Автоматическая</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-memory">
+        <div class="toggle-row">
+          <div>
+            <div class="label" data-i18n="settings.memory_toggle">Долговременная память</div>
+            <div class="desc" data-i18n="settings.memory_desc">WebAi будет запоминать то, о чём ты просишь запомнить</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="memoryToggle">
+            <span class="track"></span>
+          </label>
+        </div>
+        <div id="memoryFactsList" style="margin-top:14px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PROFILE OVERLAY ==================== -->
+<div class="overlay-backdrop hidden" id="profileOverlay">
+  <div class="overlay-panel">
+    <div class="overlay-header">
+      <h2 data-i18n="profile.title">Профиль</h2>
+      <button class="btn-icon" data-close-overlay="profileOverlay" aria-label="Close">✕</button>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-account" data-i18n="profile.tab_account">Аккаунт</button>
+      <button class="tab-btn" data-tab="tab-avatar" data-i18n="profile.tab_avatar">Аватар</button>
+    </div>
+    <div class="overlay-body">
+      <div class="tab-panel active" id="tab-account">
+        <div class="settings-group">
+          <div class="field">
+            <label data-i18n="profile.username">Логин</label>
+            <input type="text" id="profileUsername">
+          </div>
+          <button class="btn btn-ghost" id="saveUsernameBtn" data-i18n="profile.save_username">Сохранить логин</button>
+        </div>
+        <div class="settings-group">
+          <h3 data-i18n="profile.change_email">Изменить почту</h3>
+          <div class="field">
+            <label data-i18n="profile.new_email">Новая почта</label>
+            <input type="email" id="newEmailInput">
+          </div>
+          <div class="field">
+            <label data-i18n="profile.current_password">Текущий пароль</label>
+            <input type="password" id="emailChangePassword">
+          </div>
+          <div class="field-error" id="emailChangeError"></div>
+          <button class="btn btn-ghost" id="changeEmailBtn" data-i18n="profile.change_email">Изменить почту</button>
+        </div>
+        <div class="settings-group">
+          <h3 data-i18n="profile.change_password">Изменить пароль</h3>
+          <div class="field">
+            <label data-i18n="profile.current_password">Текущий пароль</label>
+            <input type="password" id="currentPasswordInput">
+          </div>
+          <div class="field">
+            <label data-i18n="profile.new_password">Новый пароль</label>
+            <input type="password" id="newPasswordInput">
+          </div>
+          <div class="field-error" id="passwordChangeError"></div>
+          <button class="btn btn-ghost" id="changePasswordBtn" data-i18n="profile.change_password">Изменить пароль</button>
+        </div>
+        <div class="settings-group">
+          <button class="btn btn-danger" id="logoutBtn" data-i18n="app.logout" style="width:100%">Выйти</button>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-avatar">
+        <div class="avatar-tabs">
+          <button class="avatar-tab-btn active" data-avatar-tab="pixel" data-i18n="profile.avatar_pixel_tab">Пиксель-арт</button>
+          <button class="avatar-tab-btn" data-avatar-tab="photo" data-i18n="profile.avatar_photo_tab">Фотография</button>
+        </div>
+
+        <div id="avatarPixelPanel">
+          <div class="pixel-editor">
+            <canvas id="pixelCanvas" width="300" height="300"></canvas>
+            <div class="pixel-toolbar">
+              <button type="button" class="pixel-tool-btn active" data-tool="pencil" title="Pencil" data-i18n-title="profile.pencil">✏️</button>
+              <button type="button" class="pixel-tool-btn" data-tool="eraser" title="Eraser" data-i18n-title="profile.eraser">🩹</button>
+              <button type="button" class="pixel-tool-btn" data-tool="fill" title="Fill" data-i18n-title="profile.fill">🪣</button>
+              <input type="color" id="pixelColor" value="#0ea5c9">
+              <button type="button" class="pixel-tool-btn" id="undoBtn" title="Undo" data-i18n-title="profile.undo">↩️</button>
+              <button type="button" class="pixel-tool-btn" id="redoBtn" title="Redo" data-i18n-title="profile.redo">↪️</button>
+              <button type="button" class="pixel-tool-btn" id="clearCanvasBtn" title="Clear" data-i18n-title="profile.clear">🗑️</button>
+            </div>
+            <button class="btn btn-primary" id="savePixelAvatarBtn" data-i18n="profile.save_avatar">Сохранить аватар</button>
+          </div>
+        </div>
+
+        <div id="avatarPhotoPanel" class="hidden">
+          <div class="photo-preview hidden" id="photoPreviewWrap">
+            <img id="photoPreviewImg" alt="">
+          </div>
+          <label class="photo-upload-zone" id="photoUploadZone">
+            <span data-i18n="profile.upload_photo">Нажми, чтобы загрузить фото</span>
+            <input type="file" accept="image/*" id="photoFileInput" class="visually-hidden">
+          </label>
+          <button class="btn btn-primary" id="savePhotoAvatarBtn" style="width:100%; margin-top:14px;" data-i18n="profile.save_avatar" disabled>Сохранить аватар</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/config.js"></script>
+<script src="/vendor/hljs/hljs.bundle.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/i18n.js"></script>
+<script src="/js/theme.js"></script>
+<script src="/js/toast.js"></script>
+<script src="/js/render.js"></script>
+<script src="/js/avatar.js"></script>
+<script src="/js/auth.js"></script>
+<script src="/js/chat.js"></script>
+<script src="/js/settings.js"></script>
+<script src="/js/profile.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

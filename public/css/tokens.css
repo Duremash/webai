@@ -1,0 +1,73 @@
+:root {
+  /* --- Color: Kazakh sky azure + sun gold, refined not literal --- */
+  --color-azure-50: #eef9fc;
+  --color-azure-100: #d3f0f7;
+  --color-azure-300: #7fd7e8;
+  --color-azure-500: #0ea5c9;
+  --color-azure-600: #0b87a6;
+  --color-azure-700: #096b82;
+
+  --color-gold-300: #f6d876;
+  --color-gold-500: #f2b705;
+  --color-gold-600: #cc9a03;
+
+  --color-ink-900: #0b1220;
+  --color-ink-800: #121b2e;
+  --color-ink-700: #1b2740;
+  --color-ink-600: #2a3752;
+
+  --color-paper-50: #f7fafb;
+  --color-paper-100: #eef2f5;
+  --color-paper-200: #e1e7ec;
+
+  --color-danger: #d64545;
+  --color-danger-bg: #fbebeb;
+  --color-success: #1f9d64;
+
+  /* --- Light theme (default mapping) --- */
+  --bg: var(--color-paper-50);
+  --bg-elevated: #ffffff;
+  --bg-inset: var(--color-paper-100);
+  --border: var(--color-paper-200);
+  --text-primary: var(--color-ink-900);
+  --text-secondary: #5b6b82;
+  --text-muted: #8a97ab;
+  --accent: var(--color-azure-500);
+  --accent-strong: var(--color-azure-600);
+  --accent-contrast: #ffffff;
+  --accent-soft: var(--color-azure-50);
+  --gold: var(--color-gold-500);
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.06);
+  --shadow-md: 0 8px 24px rgba(11, 18, 32, 0.08);
+  --shadow-lg: 0 16px 48px rgba(11, 18, 32, 0.14);
+
+  /* --- Type --- */
+  --font-display: 'Manrope', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+[data-theme='dark'] {
+  --bg: var(--color-ink-900);
+  --bg-elevated: var(--color-ink-800);
+  --bg-inset: var(--color-ink-700);
+  --border: var(--color-ink-600);
+  --text-primary: #eef2f7;
+  --text-secondary: #a7b3c6;
+  --text-muted: #75839a;
+  --accent: var(--color-azure-300);
+  --accent-strong: var(--color-azure-500);
+  --accent-contrast: #08202a;
+  --accent-soft: rgba(14, 165, 201, 0.14);
+  --gold: var(--color-gold-300);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+}
